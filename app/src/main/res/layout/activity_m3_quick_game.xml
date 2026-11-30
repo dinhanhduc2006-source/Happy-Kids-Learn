@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/m3_bg_cream">
+
+    <!-- HEADER -->
+    <include
+        android:id="@+id/layout_header"
+        layout="@layout/m2_layout_game_header" />
+
+    <!-- STATUS BAR (Score & Timer) -->
+    <LinearLayout
+        android:id="@+id/layout_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/layout_header"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        android:gravity="center">
+
+        <TextView
+            android:id="@+id/tv_m3_score"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/m3_bg_card_amber"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
+            android:text="⭐ Điểm: 0"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="@color/m3_text_main"
+            android:layout_marginEnd="8dp"
+            android:gravity="center"/>
+
+        <TextView
+            android:id="@+id/tv_m3_timer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/m3_bg_card_amber"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
+            android:text="⏱️ Thời gian: 30 s"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="@color/m3_color_red"
+            android:layout_marginStart="8dp"
+            android:gravity="center"/>
+    </LinearLayout>
+
+    <!-- GAME AREA -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/layout_status"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/m3_bg_bubble_board">
+
+        <com.example.happykidlearn.member3.view.BubbleGameView
+            android:id="@+id/view_m3_bubble_game"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
+    <!-- OVERLAY START/RESULT SCREEN (Placed below layout_header so back button on header remains clickable) -->
+    <RelativeLayout
+        android:id="@+id/layout_m3_start_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/layout_header"
+        android:background="#B3FFFFFF"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="visible">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:background="@drawable/m3_bg_board_white"
+            android:orientation="vertical"
+            android:padding="32dp"
+            android:gravity="center"
+            android:elevation="8dp">
+
+            <TextView
+                android:id="@+id/tv_m3_overlay_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/m3_bg_banner_mint"
+                android:padding="20dp"
+                android:text="@string/m3_lbl_quick_game_desc"
+                android:textColor="@color/m3_text_main"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:layout_marginBottom="16dp"/>
+
+            <TextView
+                android:id="@+id/tv_m3_overlay_score"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Điểm của bé: 0"
+                android:textColor="@color/m3_text_main"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                android:layout_marginBottom="24dp"/>
+
+            <Button
+                android:id="@+id/btn_m3_start_game"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/m3_btn_pill_green"
+                android:text="@string/m3_btn_start_quick_game"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:paddingHorizontal="48dp"
+                android:paddingVertical="16dp"
+                android:textColor="#FFFFFF"/>
+        </LinearLayout>
+    </RelativeLayout>
+</RelativeLayout>

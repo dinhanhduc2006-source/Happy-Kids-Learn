@@ -69,6 +69,33 @@
             android:name=".member4.coding.CodingActivity"
             android:exported="false"
             android:label="Lập Trình Cho Bé" />
+
+        <!-- Member 3 Activities -->
+        <activity
+            android:name=".member3.handwriting.HandwritingActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:label="@string/m3_game_handwriting_title" />
+        <activity
+            android:name=".member3.coloring.ColoringActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:label="@string/m3_game_coloring_title" />
+        <activity
+            android:name=".member3.music.XylophoneActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:label="@string/m3_game_music_title" />
+        <activity
+            android:name=".member3.reflexes.QuickGameActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:label="@string/m3_game_reflexes_title" />
+        <activity
+            android:name=".member3.versus.VersusActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:label="@string/m3_game_versus_title" />
     </application>
 
 </manifest>
