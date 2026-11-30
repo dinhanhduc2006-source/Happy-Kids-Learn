@@ -216,6 +216,10 @@ public final class Member2ContentCatalog {
             case "memory":
             case "coding":
                 return 3;
+            case "handwriting":
+                return 10; // "A", "B", "C", "D", "E", "G", "H", "I", "K", "L"
+            case "coloring":
+                return 3; // 3 bức tranh
             default:
                 return 0;
         }
