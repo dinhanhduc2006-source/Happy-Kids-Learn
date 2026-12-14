@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat;
 
 import com.example.happykidlearn.R;
 import com.example.happykidlearn.base.BaseGameActivity;
+import com.example.happykidlearn.member3.sound.M3SoundManager;
 
 import java.util.Arrays;
 import java.util.Random;
@@ -28,6 +29,7 @@ import java.util.Random;
 public class XylophoneActivity extends BaseGameActivity {
 
     private XylophoneSoundEngine soundEngine;
+    private M3SoundManager m3SoundManager;
 
     private final View[] keys = new View[7];
     private final TextView[] lights = new TextView[7];
@@ -94,6 +96,7 @@ public class XylophoneActivity extends BaseGameActivity {
 
         setupHeader(getString(R.string.m3_game_music_title));
         soundEngine = new XylophoneSoundEngine(this);
+        m3SoundManager = new M3SoundManager(this);
 
         // Ẩn thanh tiến trình trên Header cho chế độ chơi tự do
         if (pbHeaderProgress != null) {
@@ -106,6 +109,9 @@ public class XylophoneActivity extends BaseGameActivity {
         initViews();
         setupGlissandoTouch();
         setupControls();
+
+        // Phát lời chào mừng khi vào game Âm nhạc
+        m3SoundManager.speak("Chào mừng bé đến với dàn nhạc! Cùng gõ những nốt nhạc vui nhé.");
     }
 
     private void initViews() {
@@ -242,7 +248,7 @@ public class XylophoneActivity extends BaseGameActivity {
     }
 
     private void onKeyTriggered(int noteIndex) {
-        if (soundManager != null && !soundManager.isSfxMuted()) {
+        if (m3SoundManager != null && !m3SoundManager.isMuted()) {
             soundEngine.playNote(noteIndex);
         }
 
@@ -258,7 +264,6 @@ public class XylophoneActivity extends BaseGameActivity {
 
         showFlyingNoteAnimation(key);
 
-        // Xử lý chế độ "Chơi theo đèn"
         if (isFollowLightMode && !isPlayingMelody) {
             int[] currentSong = songs[selectedSongIndex];
             if (songNoteIndex < currentSong.length) {
@@ -268,7 +273,6 @@ public class XylophoneActivity extends BaseGameActivity {
                     if (songNoteIndex < currentSong.length) {
                         updateTargetLight();
                     } else {
-                        // Hoàn thành bài hát!
                         playWaveCelebration();
                     }
                 }
@@ -311,8 +315,9 @@ public class XylophoneActivity extends BaseGameActivity {
 
     private void playWaveCelebration() {
         clearTargetLight();
-        if (soundManager != null) {
-            soundManager.playSfx(R.raw.m2_sfx_celebrate);
+        if (m3SoundManager != null) {
+            m3SoundManager.playSfx(R.raw.m2_sfx_celebrate);
+            m3SoundManager.speak("Bé gõ đàn hay quá! Hoan hô!");
         }
 
         tvCongrats.setVisibility(View.VISIBLE);
@@ -389,8 +394,8 @@ public class XylophoneActivity extends BaseGameActivity {
     }
 
     private void playSoundTap() {
-        if (soundManager != null) {
-            soundManager.playSfx(R.raw.m2_sfx_tap);
+        if (m3SoundManager != null) {
+            m3SoundManager.playSfx(R.raw.m2_sfx_tap);
         }
     }
 
@@ -417,6 +422,9 @@ public class XylophoneActivity extends BaseGameActivity {
         handler.removeCallbacksAndMessages(null);
         if (soundEngine != null) {
             soundEngine.release();
+        }
+        if (m3SoundManager != null) {
+            m3SoundManager.onDestroy();
         }
         super.onDestroy();
     }

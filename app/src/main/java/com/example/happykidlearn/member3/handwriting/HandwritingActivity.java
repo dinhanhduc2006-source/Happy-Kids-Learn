@@ -4,7 +4,6 @@ import android.animation.ObjectAnimator;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.speech.tts.TextToSpeech;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -18,8 +17,7 @@ import androidx.core.content.ContextCompat;
 
 import com.example.happykidlearn.R;
 import com.example.happykidlearn.base.BaseGameActivity;
-
-import java.util.Locale;
+import com.example.happykidlearn.member3.sound.M3SoundManager;
 
 public class HandwritingActivity extends BaseGameActivity {
 
@@ -42,8 +40,7 @@ public class HandwritingActivity extends BaseGameActivity {
     private View layoutBoardContainer;
     private TextView tvEncourageToast;
 
-    private TextToSpeech tts;
-    private boolean isTtsReady = false;
+    private M3SoundManager m3SoundManager;
 
     // 29 Lesson CHỮ THƯỜNG Tiếng Việt
     private final Lesson[] lessons = {
@@ -88,6 +85,7 @@ public class HandwritingActivity extends BaseGameActivity {
         setContentView(R.layout.activity_m3_handwriting);
 
         setupHeader(getString(R.string.m3_game_handwriting_title));
+        m3SoundManager = new M3SoundManager(this);
 
         boardView = findViewById(R.id.view_m3_handwriting_board);
         tvBanner = findViewById(R.id.tv_m3_banner);
@@ -96,40 +94,16 @@ public class HandwritingActivity extends BaseGameActivity {
         layoutBoardContainer = findViewById(R.id.layout_m3_board_container);
         tvEncourageToast = findViewById(R.id.tv_m3_encourage_toast);
 
-        initTts();
         setupControls();
         loadLesson(currentIndex);
-    }
 
-    private void initTts() {
-        try {
-            tts = new TextToSpeech(this, status -> {
-                if (status == TextToSpeech.SUCCESS && tts != null) {
-                    int result = tts.setLanguage(new Locale("vi", "VN"));
-                    if (result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED) {
-                        isTtsReady = true;
-                        speakCurrentLesson();
-                    }
-                }
-            });
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        m3SoundManager.speak("Chào mừng bé đến với phòng Tập viết! Cùng tô các chữ cái thật đẹp nhé.");
     }
 
     private void speakCurrentLesson() {
-        if (soundManager != null && soundManager.isSfxMuted()) return;
-        if (isTtsReady && tts != null) {
+        if (m3SoundManager != null) {
             Lesson lesson = lessons[currentIndex];
-            String speech = "Chữ " + lesson.letter + ", " + lesson.label;
-            tts.speak(speech, TextToSpeech.QUEUE_FLUSH, null, "HandwritingTTS");
-        }
-    }
-
-    private void speakText(String text) {
-        if (soundManager != null && soundManager.isSfxMuted()) return;
-        if (isTtsReady && tts != null) {
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "HandwritingTTS");
+            m3SoundManager.speak("Chữ " + lesson.letter + ", " + lesson.label);
         }
     }
 
@@ -256,7 +230,6 @@ public class HandwritingActivity extends BaseGameActivity {
             layoutLessonContainer.addView(tvTile);
         }
 
-        // Tự động cuộn mượt (smoothScrollTo) để thẻ chữ đang chọn nằm ở giữa
         if (scrollLessons != null) {
             scrollLessons.post(() -> {
                 View tile = layoutLessonContainer.getChildAt(currentIndex);
@@ -283,8 +256,9 @@ public class HandwritingActivity extends BaseGameActivity {
 
     private void checkAndFinishLesson() {
         if (boardView.isEmpty()) {
-            if (soundManager != null) {
-                soundManager.playSfx(R.raw.m2_sfx_gentle_try);
+            if (m3SoundManager != null) {
+                m3SoundManager.playSfx(R.raw.m2_sfx_gentle_try);
+                m3SoundManager.speak("Bé hãy tô nét chữ trước nhé!");
             }
             showEncouragement("Bé hãy tô nét chữ trước nhé!");
             shakeBoard();
@@ -294,17 +268,17 @@ public class HandwritingActivity extends BaseGameActivity {
         float coverage = boardView.calculateCoveragePercentage();
 
         if (coverage < 42f) {
-            if (soundManager != null) {
-                soundManager.playSfx(R.raw.m2_sfx_gentle_try);
+            if (m3SoundManager != null) {
+                m3SoundManager.playSfx(R.raw.m2_sfx_gentle_try);
+                m3SoundManager.speak("Bé hãy tô liền nét cho kín chữ nhé!");
             }
             showEncouragement("Bé hãy tô liền nét cho kín chữ nhé!");
             shakeBoard();
         } else {
-            // Tô ĐÚNG (Coverage >= 42%)
-            if (soundManager != null) {
-                soundManager.playSfx(R.raw.m2_sfx_correct);
+            if (m3SoundManager != null) {
+                m3SoundManager.playSfx(R.raw.m2_sfx_correct);
+                m3SoundManager.speak("🌟 Giỏi quá!");
             }
-            speakText("Giỏi quá!");
 
             lessonCompleted[currentIndex] = true;
             int completedCount = countCompleted();
@@ -368,8 +342,8 @@ public class HandwritingActivity extends BaseGameActivity {
     private final Runnable hideToastRunnable = () -> tvEncourageToast.setVisibility(View.GONE);
 
     private void playSoundTap() {
-        if (soundManager != null) {
-            soundManager.playSfx(R.raw.m2_sfx_tap);
+        if (m3SoundManager != null) {
+            m3SoundManager.playSfx(R.raw.m2_sfx_tap);
         }
     }
 
@@ -382,13 +356,8 @@ public class HandwritingActivity extends BaseGameActivity {
     @Override
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
-        if (tts != null) {
-            try {
-                tts.stop();
-                tts.shutdown();
-            } catch (Exception ignored) {
-            }
-            tts = null;
+        if (m3SoundManager != null) {
+            m3SoundManager.onDestroy();
         }
         super.onDestroy();
     }

@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 
 import com.example.happykidlearn.R;
 import com.example.happykidlearn.base.BaseGameActivity;
+import com.example.happykidlearn.member3.sound.M3SoundManager;
 import com.example.happykidlearn.member3.view.BubbleGameView;
 
 public class QuickGameActivity extends BaseGameActivity {
@@ -22,6 +23,8 @@ public class QuickGameActivity extends BaseGameActivity {
     private TextView tvOverlayScore;
     private Button btnStartGame;
 
+    private M3SoundManager m3SoundManager;
+
     private CountDownTimer countDownTimer;
     private int score = 0;
     private final long GAME_DURATION_MS = 30000;
@@ -32,6 +35,7 @@ public class QuickGameActivity extends BaseGameActivity {
         setContentView(R.layout.activity_m3_quick_game);
 
         setupHeader(getString(R.string.m3_game_reflexes_title));
+        m3SoundManager = new M3SoundManager(this);
 
         bubbleGameView = findViewById(R.id.view_m3_bubble_game);
         tvScore = findViewById(R.id.tv_m3_score);
@@ -53,12 +57,18 @@ public class QuickGameActivity extends BaseGameActivity {
         }
 
         btnStartGame.setOnClickListener(v -> {
-            if (soundManager != null) soundManager.playSfx(R.raw.m2_sfx_tap);
+            if (m3SoundManager != null) {
+                m3SoundManager.stopSpeaking();
+                m3SoundManager.playSfx(R.raw.m2_sfx_tap);
+            }
             layoutStartOverlay.setVisibility(View.GONE);
             startPlaying();
         });
 
         bubbleGameView.setOnBubblePopListener(this::onBubblePopped);
+
+        // Phát lời chào mừng khi vào Trò chơi nhanh
+        m3SoundManager.speak("Chào mừng bé đến với Trò chơi nhanh! Nhanh tay bấm thật chính xác nhé.");
     }
 
     private void startPlaying() {
@@ -86,11 +96,11 @@ public class QuickGameActivity extends BaseGameActivity {
         score++;
         updateScoreText();
 
-        if (soundManager != null) {
+        if (m3SoundManager != null) {
             if (score % 5 == 0) {
-                soundManager.playSfx(R.raw.m2_sfx_correct);
+                m3SoundManager.playSfx(R.raw.m2_sfx_correct);
             } else {
-                soundManager.playSfx(R.raw.m2_sfx_tap);
+                m3SoundManager.playSfx(R.raw.m2_sfx_tap);
             }
         }
     }
@@ -102,11 +112,17 @@ public class QuickGameActivity extends BaseGameActivity {
     private void endGame() {
         bubbleGameView.pauseGame();
 
-        if (soundManager != null) {
-            soundManager.playSfx(R.raw.m2_sfx_celebrate);
+        // Lời nói & SFX kết quả theo điểm số
+        if (m3SoundManager != null) {
+            if (score >= 10) {
+                m3SoundManager.playSfx(R.raw.m2_sfx_celebrate);
+                m3SoundManager.speak("Chúc mừng bé đã đạt " + score + " điểm! Bé nhanh tay quá!");
+            } else {
+                m3SoundManager.playSfx(R.raw.m2_sfx_gentle_try);
+                m3SoundManager.speak("Cố lên bé nhé, thử lại lần nữa nào!");
+            }
         }
 
-        // Hiện kết quả trực tiếp ngay tại thẻ overlay
         tvOverlayTitle.setText(R.string.m3_lbl_time_out);
         tvOverlayScore.setText(String.format(getString(R.string.m3_lbl_final_score), score));
         tvOverlayScore.setVisibility(View.VISIBLE);
@@ -130,6 +146,9 @@ public class QuickGameActivity extends BaseGameActivity {
             countDownTimer.cancel();
         }
         bubbleGameView.pauseGame();
+        if (m3SoundManager != null) {
+            m3SoundManager.onDestroy();
+        }
         super.onDestroy();
     }
 }

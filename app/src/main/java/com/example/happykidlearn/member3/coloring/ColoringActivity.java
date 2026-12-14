@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat;
 
 import com.example.happykidlearn.R;
 import com.example.happykidlearn.base.BaseGameActivity;
+import com.example.happykidlearn.member3.sound.M3SoundManager;
 import com.example.happykidlearn.member3.view.BaseCanvasView;
 import com.example.happykidlearn.member3.view.FloodFillView;
 
@@ -22,6 +23,8 @@ public class ColoringActivity extends BaseGameActivity {
     private Button btnSwitchMode;
     private Button btnEraser;
 
+    private M3SoundManager m3SoundManager;
+
     private boolean isFreehandMode = false;
     private int currentPictureIndex = 0;
     private int completedPictures = 0;
@@ -32,26 +35,30 @@ public class ColoringActivity extends BaseGameActivity {
             R.drawable.m3_coloring_flower
     };
 
-    private ImageView[] imgThumbs = new ImageView[3];
-    
+    private final ImageView[] imgThumbs = new ImageView[3];
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_m3_coloring);
 
         setupHeader(getString(R.string.m3_game_coloring_title));
+        m3SoundManager = new M3SoundManager(this);
 
         floodFillView = findViewById(R.id.view_m3_flood_fill);
         freehandCanvas = findViewById(R.id.view_m3_freehand_canvas);
         imgOutline = findViewById(R.id.img_m3_coloring_outline);
         viewWhiteBg = findViewById(R.id.view_m3_white_bg);
-        
+
         imgThumbs[0] = findViewById(R.id.img_thumb_0);
         imgThumbs[1] = findViewById(R.id.img_thumb_1);
         imgThumbs[2] = findViewById(R.id.img_thumb_2);
 
         setupControls();
         loadPicture(currentPictureIndex);
+
+        // Phát lời chào mừng khi vào game Tô màu
+        m3SoundManager.speak("Chào mừng bé đến với xưởng Tô màu! Hãy chọn màu bé thích nhé.");
     }
 
     private void setupControls() {
@@ -76,8 +83,9 @@ public class ColoringActivity extends BaseGameActivity {
         });
 
         btnFinishPic.setOnClickListener(v -> {
-            if (soundManager != null) {
-                soundManager.playSfx(R.raw.m2_sfx_correct);
+            if (m3SoundManager != null) {
+                m3SoundManager.playSfx(R.raw.m2_sfx_correct);
+                m3SoundManager.speak("Bức tranh tô màu đẹp quá! Bé giỏi lắm!");
             }
             completedPictures++;
             setGameProgress(completedPictures, pictures.length);
@@ -107,16 +115,7 @@ public class ColoringActivity extends BaseGameActivity {
             }
         });
 
-        floodFillView.setOnFillListener(() -> {
-            if (soundManager != null) {
-                soundManager.playSfx(R.raw.m2_sfx_tap);
-            }
-        });
-
-        freehandCanvas.setOnStrokeListener(() -> {
-            // Có thể thêm âm thanh vẽ nếu cần
-        });
-
+        floodFillView.setOnFillListener(this::playSoundTap);
         setupColorPalette();
     }
 
@@ -144,13 +143,11 @@ public class ColoringActivity extends BaseGameActivity {
             colorView.setOnClickListener(v -> {
                 playSoundTap();
 
-                // Thu nhỏ tất cả các màu
                 for (int id : colorIds) {
                     findViewById(id).setScaleX(1.0f);
                     findViewById(id).setScaleY(1.0f);
                 }
 
-                // Phóng to màu đang chọn
                 colorView.setScaleX(1.3f);
                 colorView.setScaleY(1.3f);
 
@@ -184,7 +181,6 @@ public class ColoringActivity extends BaseGameActivity {
     private void loadPicture(int index) {
         int resId = pictures[index];
 
-        // Update thumbnails UI
         for (int i = 0; i < 3; i++) {
             if (i == index) {
                 imgThumbs[i].setBackgroundResource(R.drawable.m3_bg_item_tile_selected);
@@ -193,10 +189,7 @@ public class ColoringActivity extends BaseGameActivity {
             }
         }
 
-        // Load cho chế độ Đổ màu
         floodFillView.setDrawableRes(resId);
-
-        // Load cho chế độ Tô tự do
         freehandCanvas.clearCanvas();
         imgOutline.setImageResource(resId);
 
@@ -204,8 +197,8 @@ public class ColoringActivity extends BaseGameActivity {
     }
 
     private void playSoundTap() {
-        if (soundManager != null) {
-            soundManager.playSfx(R.raw.m2_sfx_tap);
+        if (m3SoundManager != null) {
+            m3SoundManager.playSfx(R.raw.m2_sfx_tap);
         }
     }
 
@@ -213,5 +206,13 @@ public class ColoringActivity extends BaseGameActivity {
         currentPictureIndex = 0;
         completedPictures = 0;
         loadPicture(currentPictureIndex);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (m3SoundManager != null) {
+            m3SoundManager.onDestroy();
+        }
+        super.onDestroy();
     }
 }
