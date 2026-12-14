@@ -137,6 +137,7 @@ public class HandwritingActivity extends BaseGameActivity {
         ImageButton btnPrev = findViewById(R.id.btn_m3_prev);
         ImageButton btnNext = findViewById(R.id.btn_m3_next);
         View btnSpeak = findViewById(R.id.btn_m3_speak);
+        View btnUndo = findViewById(R.id.btn_m3_undo);
 
         Button btnClear = findViewById(R.id.btn_m3_clear);
         Button btnFinish = findViewById(R.id.btn_m3_finish_letter);
@@ -161,6 +162,13 @@ public class HandwritingActivity extends BaseGameActivity {
             playSoundTap();
             speakCurrentLesson();
         });
+
+        if (btnUndo != null) {
+            btnUndo.setOnClickListener(v -> {
+                playSoundTap();
+                boardView.undoLastStroke();
+            });
+        }
 
         btnClear.setOnClickListener(v -> {
             playSoundTap();
