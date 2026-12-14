@@ -8,6 +8,7 @@ import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
@@ -82,14 +83,37 @@ public class HandwritingBoardView extends View {
         gridBasePaint.setStyle(Paint.Style.STROKE);
         gridBasePaint.setStrokeWidth(2f * density);
 
-        // Paint chữ mẫu tô đặc mờ màu xám nhạt dịu mắt (#CBD5E1)
+        // Paint chữ mẫu tô đặc mờ với Typeface dáng chữ mềm mại tròn trịa
         guideTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         guideTextPaint.setColor(Color.parseColor("#CBD5E1"));
         guideTextPaint.setStyle(Paint.Style.FILL);
         guideTextPaint.setTextAlign(Paint.Align.CENTER);
-        guideTextPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        guideTextPaint.setTypeface(getSoftHandwritingTypeface());
 
         setupNewPaint();
+    }
+
+    /**
+     * Nạp Font chữ dáng tròn mềm mại / viết tay hỗ trợ đầy đủ Tiếng Việt
+     */
+    private Typeface getSoftHandwritingTypeface() {
+        Typeface tf = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                tf = Typeface.create("sans-serif-rounded", Typeface.BOLD);
+            } catch (Exception ignored) {
+            }
+        }
+        if (tf == null || tf == Typeface.DEFAULT) {
+            try {
+                tf = Typeface.create("cursive", Typeface.BOLD);
+            } catch (Exception ignored) {
+            }
+        }
+        if (tf == null) {
+            tf = Typeface.create("sans-serif-medium", Typeface.BOLD);
+        }
+        return tf;
     }
 
     private void setupNewPaint() {
@@ -139,7 +163,7 @@ public class HandwritingBoardView extends View {
         // Vẽ đường kẻ ngang mốc baseline
         canvas.drawLine(24, baseY, width - 24, baseY, gridBasePaint);
 
-        // 3. Vẽ chữ mẫu bằng font chữ thật tô đặc mờ (Paint.Style.FILL)
+        // 3. Vẽ chữ mẫu bằng font chữ mềm mại tô đặc mờ (Paint.Style.FILL)
         if (guideText != null && !guideText.isEmpty()) {
             canvas.drawText(guideText, cx, baseY, guideTextPaint);
         }
@@ -250,7 +274,7 @@ public class HandwritingBoardView extends View {
         float scaleX = (float) size / getWidth();
         float scaleY = (float) size / getHeight();
 
-        // 1. Vẽ chữ mẫu tô đặc (FILL) trong Bitmap nhỏ
+        // 1. Vẽ chữ mẫu tô đặc (FILL) bằng đúng Typeface mềm mại trong Bitmap nhỏ
         Paint gPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         gPaint.setColor(Color.BLACK);
         gPaint.setStyle(Paint.Style.FILL);
