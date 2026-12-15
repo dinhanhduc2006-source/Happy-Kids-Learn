@@ -15,6 +15,7 @@ import androidx.annotation.Nullable;
 
 import com.example.happykidlearn.R;
 import com.example.happykidlearn.base.BaseGameActivity;
+import com.example.happykidlearn.member3.sound.M3SoundManager;
 
 public class VersusActivity extends BaseGameActivity {
 
@@ -34,6 +35,8 @@ public class VersusActivity extends BaseGameActivity {
     private View layoutResultOverlay;
     private TextView tvWinnerText;
 
+    private M3SoundManager m3SoundManager;
+
     private final Handler delayHandler = new Handler(Looper.getMainLooper());
     private int countdown = 3;
 
@@ -44,6 +47,7 @@ public class VersusActivity extends BaseGameActivity {
         setContentView(R.layout.activity_m3_versus);
 
         setupHeader(getString(R.string.m3_game_versus_title));
+        m3SoundManager = new M3SoundManager(this);
 
         // Hide progress bar in header for free-play mode
         if (pbHeaderProgress != null) {
@@ -74,12 +78,18 @@ public class VersusActivity extends BaseGameActivity {
         Button btnReplayVersus = findViewById(R.id.btn_m3_versus_replay);
 
         btnStart.setOnClickListener(v -> {
-            if (soundManager != null) soundManager.playSfx(R.raw.m2_sfx_tap);
+            if (m3SoundManager != null) {
+                m3SoundManager.stopSpeaking();
+                m3SoundManager.playSfx(R.raw.m2_sfx_tap);
+            }
             startCountdown();
         });
 
         btnReplayVersus.setOnClickListener(v -> {
-            if (soundManager != null) soundManager.playSfx(R.raw.m2_sfx_tap);
+            if (m3SoundManager != null) {
+                m3SoundManager.stopSpeaking();
+                m3SoundManager.playSfx(R.raw.m2_sfx_tap);
+            }
             layoutResultOverlay.setVisibility(View.GONE);
             startCountdown();
         });
@@ -88,16 +98,14 @@ public class VersusActivity extends BaseGameActivity {
         btnP1Tap.setClickable(false);
         btnP2Tap.setClickable(false);
 
-        // Player 1 (Top) Touch Listener - chạm vào bất kỳ đâu trên phần thẻ của P1
         layoutP1.setOnTouchListener((v, event) -> {
             if (isPlaying && event.getAction() == MotionEvent.ACTION_DOWN) {
-                handleTap(1, btnP1Tap); // Hiệu ứng nảy vào nút chứ không phải toàn màn hình
+                handleTap(1, btnP1Tap);
                 return true;
             }
             return false;
         });
 
-        // Player 2 (Bottom) Touch Listener
         layoutP2.setOnTouchListener((v, event) -> {
             if (isPlaying && event.getAction() == MotionEvent.ACTION_DOWN) {
                 handleTap(2, btnP2Tap);
@@ -105,6 +113,9 @@ public class VersusActivity extends BaseGameActivity {
             }
             return false;
         });
+
+        // Phát lời chào mừng khi vào Bố con thi tài
+        m3SoundManager.speak("Chào mừng bố và bé đến với Bố con thi tài! Ai sẽ nhanh tay hơn nào?");
     }
 
     private void startCountdown() {
@@ -123,12 +134,12 @@ public class VersusActivity extends BaseGameActivity {
 
     private void runCountdownTick() {
         if (countdown > 0) {
-            if (soundManager != null) soundManager.playSfx(R.raw.m2_sfx_tap);
+            if (m3SoundManager != null) m3SoundManager.playSfx(R.raw.m2_sfx_tap);
             tvCountdown.setText(String.valueOf(countdown));
             countdown--;
             delayHandler.postDelayed(this::runCountdownTick, 800);
         } else if (countdown == 0) {
-            if (soundManager != null) soundManager.playSfx(R.raw.m2_sfx_correct);
+            if (m3SoundManager != null) m3SoundManager.playSfx(R.raw.m2_sfx_correct);
             tvCountdown.setText("BẮT ĐẦU!");
             countdown--;
             delayHandler.postDelayed(this::runCountdownTick, 800);
@@ -140,8 +151,8 @@ public class VersusActivity extends BaseGameActivity {
     }
 
     private void handleTap(int playerIndex, View btnView) {
-        if (soundManager != null) {
-            soundManager.playSfx(R.raw.m2_sfx_tap);
+        if (m3SoundManager != null) {
+            m3SoundManager.playSfx(R.raw.m2_sfx_tap);
         }
 
         btnView.animate()
@@ -182,12 +193,16 @@ public class VersusActivity extends BaseGameActivity {
 
         if (winnerIndex == 1) {
             tvWinnerText.setText(R.string.m3_msg_p1_win);
+            if (m3SoundManager != null) {
+                m3SoundManager.playSfx(R.raw.m2_sfx_celebrate);
+                m3SoundManager.speak("🏆 Bố hoặc Mẹ đã chiến thắng!");
+            }
         } else {
             tvWinnerText.setText(R.string.m3_msg_p2_win);
-        }
-
-        if (soundManager != null) {
-            soundManager.playSfx(R.raw.m2_sfx_celebrate);
+            if (m3SoundManager != null) {
+                m3SoundManager.playSfx(R.raw.m2_sfx_celebrate);
+                m3SoundManager.speak("🏆 Bé đã chiến thắng! Bé giỏi quá!");
+            }
         }
 
         layoutResultOverlay.setVisibility(View.VISIBLE);
@@ -196,6 +211,9 @@ public class VersusActivity extends BaseGameActivity {
     @Override
     protected void onDestroy() {
         delayHandler.removeCallbacksAndMessages(null);
+        if (m3SoundManager != null) {
+            m3SoundManager.onDestroy();
+        }
         super.onDestroy();
     }
 }

@@ -131,13 +131,13 @@
         android:elevation="2dp"
         android:gravity="center"
         android:orientation="horizontal"
-        android:padding="8dp">
+        android:padding="6dp">
 
         <View
             android:id="@+id/color_red"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:layout_marginHorizontal="6dp"
+            android:layout_marginHorizontal="4dp"
             android:background="@drawable/m3_color_dot"
             android:backgroundTint="@color/m3_color_red" />
 
@@ -145,7 +145,7 @@
             android:id="@+id/color_orange"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:layout_marginHorizontal="6dp"
+            android:layout_marginHorizontal="4dp"
             android:background="@drawable/m3_color_dot"
             android:backgroundTint="@color/m3_color_orange" />
 
@@ -153,7 +153,7 @@
             android:id="@+id/color_green"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:layout_marginHorizontal="6dp"
+            android:layout_marginHorizontal="4dp"
             android:background="@drawable/m3_color_dot"
             android:backgroundTint="@color/m3_color_green" />
 
@@ -161,7 +161,7 @@
             android:id="@+id/color_blue"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:layout_marginHorizontal="6dp"
+            android:layout_marginHorizontal="4dp"
             android:background="@drawable/m3_color_dot"
             android:backgroundTint="@color/m3_color_blue" />
 
@@ -169,7 +169,7 @@
             android:id="@+id/color_purple"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:layout_marginHorizontal="6dp"
+            android:layout_marginHorizontal="4dp"
             android:background="@drawable/m3_color_dot"
             android:backgroundTint="@color/m3_color_purple" />
 
@@ -177,12 +177,31 @@
             android:id="@+id/color_black"
             android:layout_width="38dp"
             android:layout_height="38dp"
-            android:layout_marginHorizontal="6dp"
+            android:layout_marginHorizontal="4dp"
             android:background="@drawable/m3_color_dot"
             android:backgroundTint="@color/m3_color_black" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="28dp"
+            android:layout_marginHorizontal="6dp"
+            android:background="@color/m3_board_border" />
+
+        <TextView
+            android:id="@+id/btn_m3_undo"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/m3_bg_item_tile"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="↩"
+            android:textColor="@color/m3_text_main"
+            android:textSize="18sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- ĐÁY MÀN HÌNH (Viết lại & Hoàn thành - dùng AppCompatButton để giữ đúng màu background) -->
+    <!-- ĐÁY MÀN HÌNH (Viết lại & Hoàn thành) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
