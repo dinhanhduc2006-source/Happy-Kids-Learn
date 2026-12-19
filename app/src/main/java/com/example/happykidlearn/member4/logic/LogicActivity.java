@@ -13,11 +13,14 @@ import androidx.annotation.Nullable;
 
 import com.example.happykidlearn.R;
 import com.example.happykidlearn.base.BaseGameActivity;
+import com.example.happykidlearn.member3.sound.M3SoundManager;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class LogicActivity extends BaseGameActivity {
+
+    private M3SoundManager m3SoundManager;
 
     private TextView tvQuestionTitle;
     private TextView tvPuzzlePrompt;
@@ -38,10 +41,14 @@ public class LogicActivity extends BaseGameActivity {
 
         // Khởi tạo Header dùng chung từ BaseGameActivity
         setupHeader("Game Tư Duy Logic");
+        m3SoundManager = new M3SoundManager(this);
 
         initViews();
         initQuestionData();
         loadQuestion(currentQuestionIndex);
+
+        // Phát lời chào mừng khi vào game
+        m3SoundManager.speak("Chào mừng bé đến với game Tư duy logic! Hãy suy nghĩ thật kỹ nhé.");
     }
 
     private void initViews() {
@@ -233,6 +240,10 @@ public class LogicActivity extends BaseGameActivity {
     private void finishGame() {
         int finalStars = totalStarsEarned >= 4 ? 3 : (totalStarsEarned >= 2 ? 2 : 1);
         saveGameProgress("logic", questions.size(), questions.size(), finalStars);
+        // Phát lời chúc mừng khi hoàn thành game
+        if (m3SoundManager != null) {
+            m3SoundManager.speak("Chúc mừng bé đã hoàn thành game Tư duy logic! Bé giỏi quá!");
+        }
         showVictoryDialog(finalStars,
                 this::finish,
                 () -> {
@@ -241,5 +252,13 @@ public class LogicActivity extends BaseGameActivity {
                     loadQuestion(currentQuestionIndex);
                 }
         );
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (m3SoundManager != null) {
+            m3SoundManager.onDestroy();
+        }
+        super.onDestroy();
     }
 }

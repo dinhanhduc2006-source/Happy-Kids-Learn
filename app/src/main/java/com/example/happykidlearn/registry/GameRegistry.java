@@ -30,7 +30,7 @@ public class GameRegistry {
         games.add(new GameModel("storybook", "Đọc Truyện", "Ngôn ngữ", "Sách tranh đọc truyện theo giọng đọc", R.drawable.ic_launcher_foreground, R.color.accent_pink, MainActivity.class));
         games.add(new GameModel("english", "Tiếng Anh", "Ngôn ngữ", "Từ vựng tiếng Anh cơ bản", R.drawable.ic_launcher_foreground, R.color.purple_700, MainActivity.class));
 
-        games.add(new GameModel("counting", "Số Đếm", "Toán học", "Học đếm từ 1 đến 20 trực quan", R.drawable.ic_launcher_foreground, R.color.accent_yellow, com.example.happykidlearn.member4.counting.CountingActivity.class));
+        games.add(new GameModel("counting", "Đếm số", "Toán học", "Học đếm từ 1 đến 20 trực quan", R.drawable.ic_launcher_foreground, R.color.accent_yellow, com.example.happykidlearn.member4.counting.CountingActivity.class));
         games.add(new GameModel("fun_math", "Toán Vui", "Toán học", "Phép tính cộng trừ bằng hình ảnh", R.drawable.ic_launcher_foreground, R.color.accent_orange, com.example.happykidlearn.member4.funmath.FunMathActivity.class));
         games.add(new GameModel("life_math", "Toán Đời Sống", "Toán học", "Mô phỏng đi siêu thị và chia phần", R.drawable.ic_launcher_foreground, R.color.accent_green, com.example.happykidlearn.member4.lifemath.LifeMathActivity.class));
 

@@ -16,12 +16,15 @@ import androidx.annotation.Nullable;
 
 import com.example.happykidlearn.R;
 import com.example.happykidlearn.base.BaseGameActivity;
+import com.example.happykidlearn.member3.sound.M3SoundManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 public class MemoryActivity extends BaseGameActivity {
+
+    private M3SoundManager m3SoundManager;
 
     private TextView tvQuestionTitle;
     private TextView tvMatchedPairs;
@@ -57,9 +60,13 @@ public class MemoryActivity extends BaseGameActivity {
 
         // Khởi tạo Header chuẩn từ BaseGameActivity
         setupHeader("Game Trí Nhớ");
+        m3SoundManager = new M3SoundManager(this);
 
         initViews();
         loadLevel(currentLevel);
+
+        // Phát lời chào mừng khi vào game
+        m3SoundManager.speak("Chào mừng bé đến với game Trí nhớ! Hãy lật thẻ và tìm các cặp hình giống nhau nhé.");
     }
 
     private void initViews() {
@@ -263,6 +270,10 @@ public class MemoryActivity extends BaseGameActivity {
     private void finishGame() {
         int finalStars = totalStarsEarned >= 3 ? 3 : (totalStarsEarned >= 2 ? 2 : 1);
         saveGameProgress("memory", 3, 3, finalStars);
+        // Phát lời chúc mừng khi hoàn thành game
+        if (m3SoundManager != null) {
+            m3SoundManager.speak("Chúc mừng bé đã hoàn thành game Trí nhớ! Bé giỏi quá!");
+        }
         showVictoryDialog(finalStars,
                 this::finish,
                 () -> {
@@ -271,5 +282,13 @@ public class MemoryActivity extends BaseGameActivity {
                     loadLevel(currentLevel);
                 }
         );
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (m3SoundManager != null) {
+            m3SoundManager.onDestroy();
+        }
+        super.onDestroy();
     }
 }

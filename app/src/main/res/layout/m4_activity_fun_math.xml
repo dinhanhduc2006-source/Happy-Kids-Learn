@@ -53,6 +53,7 @@
                     android:id="@+id/gl_group1"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
                     android:columnCount="3"
                     android:gravity="center" />
 
@@ -61,8 +62,9 @@
                     android:id="@+id/tv_operator"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
                     android:text="+"
                     android:textColor="@color/m2_accent_orange"
                     android:textSize="26sp"
@@ -73,6 +75,7 @@
                     android:id="@+id/gl_group2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
                     android:columnCount="3"
                     android:gravity="center" />
 
@@ -80,8 +83,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
                     android:text="="
                     android:textColor="@color/m2_text_primary"
                     android:textSize="26sp"
@@ -92,6 +96,7 @@
                     android:id="@+id/tv_result_placeholder"
                     android:layout_width="42dp"
                     android:layout_height="42dp"
+                    android:layout_gravity="center_vertical"
                     android:background="@drawable/m4_bg_counting_number_badge"
                     android:gravity="center"
                     android:text="\?"
