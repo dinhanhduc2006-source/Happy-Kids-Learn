@@ -18,12 +18,15 @@ import androidx.annotation.Nullable;
 
 import com.example.happykidlearn.R;
 import com.example.happykidlearn.base.BaseGameActivity;
+import com.example.happykidlearn.member3.sound.M3SoundManager;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 public class CodingActivity extends BaseGameActivity {
+
+    private M3SoundManager m3SoundManager;
 
     private TextView tvQuestionTitle;
     private GridLayout glMapMatrix;
@@ -51,10 +54,14 @@ public class CodingActivity extends BaseGameActivity {
 
         // Khởi tạo Header từ BaseGameActivity
         setupHeader("Lập Trình Robot");
+        m3SoundManager = new M3SoundManager(this);
 
         initViews();
         initLevelData();
         loadLevel(currentLevel);
+
+        // Phát lời chào mừng khi vào game
+        m3SoundManager.speak("Chào mừng bé đến với game Lập trình robot! Hãy giúp robot tìm đường nhé.");
     }
 
     private void initViews() {
@@ -407,6 +414,10 @@ public class CodingActivity extends BaseGameActivity {
     private void finishGame() {
         int finalStars = totalStarsEarned >= 3 ? 3 : (totalStarsEarned >= 2 ? 2 : 1);
         saveGameProgress("coding", levels.size(), levels.size(), finalStars);
+        // Phát lời chúc mừng khi hoàn thành game
+        if (m3SoundManager != null) {
+            m3SoundManager.speak("Chúc mừng bé đã hoàn thành game Lập trình robot! Bé giỏi quá!");
+        }
         showVictoryDialog(finalStars,
                 this::finish,
                 () -> {
@@ -419,6 +430,9 @@ public class CodingActivity extends BaseGameActivity {
 
     @Override
     protected void onDestroy() {
+        if (m3SoundManager != null) {
+            m3SoundManager.onDestroy();
+        }
         executionHandler.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
