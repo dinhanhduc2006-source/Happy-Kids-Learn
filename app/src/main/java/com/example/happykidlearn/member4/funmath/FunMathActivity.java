@@ -13,12 +13,15 @@ import androidx.annotation.Nullable;
 
 import com.example.happykidlearn.R;
 import com.example.happykidlearn.base.BaseGameActivity;
+import com.example.happykidlearn.member3.sound.M3SoundManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 public class FunMathActivity extends BaseGameActivity {
+
+    private M3SoundManager m3SoundManager;
 
     private TextView tvQuestionTitle;
     private TextView tvFormulaText;
@@ -39,10 +42,14 @@ public class FunMathActivity extends BaseGameActivity {
 
         // Khởi tạo thanh tiêu đề dùng chung từ BaseGameActivity
         setupHeader("Game Toán Vui");
+        m3SoundManager = new M3SoundManager(this);
 
         initViews();
         initQuestionData();
         loadQuestion(currentQuestionIndex);
+
+        // Phát lời chào mừng khi vào game
+        m3SoundManager.speak("Chào mừng bé đến với game Toán vui! Cùng làm những phép tính thật thú vị nhé.");
     }
 
     private void initViews() {
@@ -121,21 +128,42 @@ public class FunMathActivity extends BaseGameActivity {
     private void renderItemIcons(GridLayout container, int count, int iconResId) {
         container.removeAllViews();
 
-        int columns = Math.min(count, 3);
+        int columns;
+        if (count <= 3) {
+            columns = count;
+        } else if (count == 4) {
+            columns = 2; // 2x2 căn giữa chuẩn
+        } else if (count == 6) {
+            columns = 3; // 3x2 cân đối
+        } else if (count >= 8) {
+            columns = 4;
+        } else {
+            columns = 3;
+        }
         if (columns < 1) columns = 1;
         container.setColumnCount(columns);
 
-        int iconSize = (int) (32 * getResources().getDisplayMetrics().density);
-        int margin = (int) (2 * getResources().getDisplayMetrics().density);
+        float density = getResources().getDisplayMetrics().density;
+        int margin = (int) (2 * density);
+
+        // Tính kích thước hình theo bề rộng màn hình để hàng phép tính luôn vừa khung, không bị cắt
+        int availablePx = getResources().getDisplayMetrics().widthPixels - (int) (140 * density);
+        int perGroupPx = Math.max(availablePx / 2, (int) (60 * density));
+        int iconSize = perGroupPx / columns - 2 * margin;
+        int maxSize = (int) (36 * density);
+        int minSize = (int) (22 * density);
+        iconSize = Math.max(minSize, Math.min(maxSize, iconSize));
 
         for (int i = 0; i < count; i++) {
             ImageView img = new ImageView(this);
             img.setImageResource(iconResId);
+            img.setScaleType(ImageView.ScaleType.FIT_CENTER);
             GridLayout.LayoutParams params = new GridLayout.LayoutParams();
             params.width = iconSize;
             params.height = iconSize;
+            params.setGravity(android.view.Gravity.CENTER);
             params.setMargins(margin, margin, margin, margin);
-            container.addView(img);
+            container.addView(img, params);
         }
     }
 
@@ -183,6 +211,10 @@ public class FunMathActivity extends BaseGameActivity {
     private void finishGame() {
         int finalStars = totalStarsEarned >= 4 ? 3 : (totalStarsEarned >= 2 ? 2 : 1);
         saveGameProgress("fun_math", questions.size(), questions.size(), finalStars);
+        // Phát lời chúc mừng khi hoàn thành game
+        if (m3SoundManager != null) {
+            m3SoundManager.speak("Chúc mừng bé đã hoàn thành game Toán vui! Bé giỏi quá!");
+        }
         showVictoryDialog(finalStars,
                 this::finish,
                 () -> {
@@ -191,5 +223,13 @@ public class FunMathActivity extends BaseGameActivity {
                     loadQuestion(currentQuestionIndex);
                 }
         );
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (m3SoundManager != null) {
+            m3SoundManager.onDestroy();
+        }
+        super.onDestroy();
     }
 }
