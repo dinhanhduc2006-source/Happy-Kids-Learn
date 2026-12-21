@@ -34,6 +34,7 @@ public class ParentalSettingsActivity extends BaseGameActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_parental_settings);
         setupHeader("Cài Đặt Phụ Huynh");
+        setHeaderProgressVisible(false);
 
         db = AppDatabase.getInstance(this);
 

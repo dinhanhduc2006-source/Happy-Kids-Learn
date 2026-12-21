@@ -120,6 +120,7 @@ public class Member2HomeActivity extends AppCompatActivity {
         isResumedState = true;
         refreshProgressAndSettings();
         startMascotGentleAnimationIfAllowed();
+        com.example.happykidlearn.utils.ScreenTimeManager.getInstance().onActivityResumed(this);
     }
 
     @Override
@@ -130,6 +131,7 @@ public class Member2HomeActivity extends AppCompatActivity {
             voiceManager.onPause();
         }
         soundManager.pauseBgm();
+        com.example.happykidlearn.utils.ScreenTimeManager.getInstance().onActivityPaused();
         super.onPause();
     }
 

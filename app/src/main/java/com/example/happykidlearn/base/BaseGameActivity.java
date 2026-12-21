@@ -25,6 +25,7 @@ public abstract class BaseGameActivity extends AppCompatActivity {
     protected TextView tvHeaderTitle;
     protected ProgressBar pbHeaderProgress;
     protected TextView tvHeaderProgressText;
+    protected android.view.View llHeaderProgressContainer;
 
     protected boolean isSoundMuted = false;
     protected Dialog victoryDialog;
@@ -42,6 +43,7 @@ public abstract class BaseGameActivity extends AppCompatActivity {
         tvHeaderTitle = findViewById(R.id.tv_header_title);
         pbHeaderProgress = findViewById(R.id.pb_header_progress);
         tvHeaderProgressText = findViewById(R.id.tv_header_progress_text);
+        llHeaderProgressContainer = findViewById(R.id.ll_header_progress_container);
 
         if (tvHeaderTitle != null && gameTitle != null) {
             tvHeaderTitle.setText(gameTitle);
@@ -54,6 +56,12 @@ public abstract class BaseGameActivity extends AppCompatActivity {
         if (btnHeaderSound != null) {
             btnHeaderSound.setImageResource(isSoundMuted ? R.drawable.ic_sound_off : R.drawable.ic_sound_on);
             btnHeaderSound.setOnClickListener(v -> toggleSound());
+        }
+    }
+
+    protected void setHeaderProgressVisible(boolean visible) {
+        if (llHeaderProgressContainer != null) {
+            llHeaderProgressContainer.setVisibility(visible ? android.view.View.VISIBLE : android.view.View.GONE);
         }
     }
     protected void setGameProgress(int current, int total) {
@@ -178,6 +186,7 @@ public abstract class BaseGameActivity extends AppCompatActivity {
         if (soundManager != null) {
             soundManager.resumeBgm();
         }
+        com.example.happykidlearn.utils.ScreenTimeManager.getInstance().onActivityResumed(this);
     }
 
     @Override
@@ -186,6 +195,7 @@ public abstract class BaseGameActivity extends AppCompatActivity {
         if (soundManager != null) {
             soundManager.pauseBgm();
         }
+        com.example.happykidlearn.utils.ScreenTimeManager.getInstance().onActivityPaused();
     }
 
     @Override
