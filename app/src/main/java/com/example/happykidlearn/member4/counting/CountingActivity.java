@@ -15,12 +15,15 @@ import androidx.annotation.Nullable;
 
 import com.example.happykidlearn.R;
 import com.example.happykidlearn.base.BaseGameActivity;
+import com.example.happykidlearn.member3.sound.M3SoundManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 public class CountingActivity extends BaseGameActivity {
+
+    private M3SoundManager m3SoundManager;
 
     private TextView tvQuestionTitle;
     private TextView tvCountFeedback;
@@ -40,10 +43,14 @@ public class CountingActivity extends BaseGameActivity {
 
         // Khởi tạo thanh tiêu đề dùng chung từ BaseGameActivity
         setupHeader("Game Đếm Số");
+        m3SoundManager = new M3SoundManager(this);
 
         initViews();
         initQuestionData();
         loadQuestion(currentQuestionIndex);
+
+        // Phát lời chào mừng khi vào game
+        m3SoundManager.speak("Chào mừng bé đến với game Đếm số! Cùng đếm thật chính xác nhé.");
     }
 
     private void initViews() {
@@ -97,8 +104,25 @@ public class CountingActivity extends BaseGameActivity {
         glObjectsContainer.removeAllViews();
         int totalObjects = currentQ.getCount();
 
-        // Tính toán số cột tự động phù hợp (tối đa 5 cột)
-        int columns = Math.min(totalObjects, 5);
+        // Tính toán số cột tự động cân đối (tránh bị thừa 1-2 hình lẻ bên dưới gây lệch)
+        int columns;
+        if (totalObjects <= 3) {
+            columns = totalObjects;
+        } else if (totalObjects == 4) {
+            columns = 2; // 2x2 cân đối
+        } else if (totalObjects == 5) {
+            columns = 5; // 1 hàng 5 hình
+        } else if (totalObjects == 6) {
+            columns = 3; // 2 hàng 3 hình
+        } else if (totalObjects == 8) {
+            columns = 4; // 2 hàng 4 hình
+        } else if (totalObjects == 9) {
+            columns = 3; // 3 hàng 3 hình
+        } else if (totalObjects == 10) {
+            columns = 5; // 2 hàng 5 hình
+        } else {
+            columns = 4;
+        }
         if (columns < 2) columns = 2;
         glObjectsContainer.setColumnCount(columns);
 
@@ -110,6 +134,10 @@ public class CountingActivity extends BaseGameActivity {
 
             imgObject.setImageResource(currentQ.getImageResId());
             tvBadge.setVisibility(View.GONE);
+
+            GridLayout.LayoutParams params = new GridLayout.LayoutParams();
+            params.setGravity(android.view.Gravity.CENTER);
+            itemView.setLayoutParams(params);
 
             final int itemIndex = i;
             itemView.setOnClickListener(v -> onItemTapped(itemView, tvBadge, itemIndex));
@@ -204,6 +232,10 @@ public class CountingActivity extends BaseGameActivity {
     private void finishGame() {
         int finalStars = totalStarsEarned >= 4 ? 3 : (totalStarsEarned >= 2 ? 2 : 1);
         saveGameProgress("counting", questions.size(), questions.size(), finalStars);
+        // Phát lời chúc mừng khi hoàn thành game
+        if (m3SoundManager != null) {
+            m3SoundManager.speak("Chúc mừng bé đã hoàn thành game Đếm số! Bé giỏi quá!");
+        }
         showVictoryDialog(finalStars,
                 // Nút Tiếp tục (Finish activity)
                 this::finish,
@@ -214,5 +246,13 @@ public class CountingActivity extends BaseGameActivity {
                     loadQuestion(currentQuestionIndex);
                 }
         );
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (m3SoundManager != null) {
+            m3SoundManager.onDestroy();
+        }
+        super.onDestroy();
     }
 }

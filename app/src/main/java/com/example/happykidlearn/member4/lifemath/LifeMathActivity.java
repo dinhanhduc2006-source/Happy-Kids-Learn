@@ -16,11 +16,14 @@ import androidx.annotation.Nullable;
 
 import com.example.happykidlearn.R;
 import com.example.happykidlearn.base.BaseGameActivity;
+import com.example.happykidlearn.member3.sound.M3SoundManager;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class LifeMathActivity extends BaseGameActivity {
+
+    private M3SoundManager m3SoundManager;
 
     private TextView tvQuestionTitle;
     private TextView tvCartCount;
@@ -44,10 +47,14 @@ public class LifeMathActivity extends BaseGameActivity {
 
         // Khởi tạo thanh tiêu đề dùng chung từ BaseGameActivity
         setupHeader("Toán Đời Sống");
+        m3SoundManager = new M3SoundManager(this);
 
         initViews();
         initQuestionData();
         loadQuestion(currentQuestionIndex);
+
+        // Phát lời chào mừng khi vào game
+        m3SoundManager.speak("Chào mừng bé đến với game Toán đời sống! Cùng giúp mọi người giải toán nhé.");
     }
 
     private void initViews() {
@@ -247,6 +254,10 @@ public class LifeMathActivity extends BaseGameActivity {
     private void finishGame() {
         int finalStars = totalStarsEarned >= 4 ? 3 : (totalStarsEarned >= 2 ? 2 : 1);
         saveGameProgress("life_math", questions.size(), questions.size(), finalStars);
+        // Phát lời chúc mừng khi hoàn thành game
+        if (m3SoundManager != null) {
+            m3SoundManager.speak("Chúc mừng bé đã hoàn thành game Toán đời sống! Bé giỏi quá!");
+        }
         showVictoryDialog(finalStars,
                 this::finish,
                 () -> {
@@ -255,5 +266,13 @@ public class LifeMathActivity extends BaseGameActivity {
                     loadQuestion(currentQuestionIndex);
                 }
         );
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (m3SoundManager != null) {
+            m3SoundManager.onDestroy();
+        }
+        super.onDestroy();
     }
 }
